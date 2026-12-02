@@ -1,4 +1,4 @@
-﻿Mermaid Viewer for GitHub 1.1.3 安裝教學
+﻿Mermaid Viewer for GitHub 1.1.4 安裝教學
 
 1. 解壓縮 ZIP，確認解壓後的資料夾內有 manifest.json。
 2. 在 Chrome 網址列輸入 chrome://extensions 並按 Enter。
@@ -7,7 +7,7 @@
 5. 開啟或重新整理含有 Mermaid 圖表的 GitHub 頁面。
 
 使用方式
-- 圖表左上角的 Colorful 選單可切換配色，Original 可恢復原本配色。
+- 圖表自動套用 Colorful 配色。
 - 按住滑鼠左鍵拖曳圖表。預設 Wheel only 可直接滾輪縮放。若選擇 Ctrl + wheel，請按住 Ctrl 再滾動滾輪。也可以點 + 或 −。
 - 點 Reset 恢復原本的位置和縮放。
 

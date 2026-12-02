@@ -14,14 +14,12 @@ html.gmv-dragging * {
   visibility: hidden;
 }
 
-svg[data-gmv-palette] {
+svg[data-gmv-color-scheme] {
   transform: var(--gmv-transform) !important;
   transform-box: border-box;
   transform-origin: top left;
   transition: none !important;
-}
 
-svg[data-gmv-palette="colorful"] {
   --gmv-blue-fill: light-dark(#dbeafe, #183653);
   --gmv-blue-stroke: light-dark(#2563eb, #80b5ff);
   --gmv-green-fill: light-dark(#dcfce7, #153b30);
@@ -35,26 +33,26 @@ svg[data-gmv-palette="colorful"] {
   --gmv-node-stroke: var(--gmv-blue-stroke);
 }
 
-svg[data-gmv-palette="colorful"] :is(g.node:nth-child(4n + 2 of g.node), rect[class^="activation"]) {
+svg[data-gmv-color-scheme] :is(g.node:nth-child(4n + 2 of g.node), rect[class^="activation"]) {
   --gmv-node-fill: var(--gmv-green-fill);
   --gmv-node-stroke: var(--gmv-green-stroke);
 }
 
-svg[data-gmv-palette="colorful"] :is(g.node:nth-child(4n + 3 of g.node), rect.note) {
+svg[data-gmv-color-scheme] :is(g.node:nth-child(4n + 3 of g.node), rect.note) {
   --gmv-node-fill: var(--gmv-amber-fill);
   --gmv-node-stroke: var(--gmv-amber-stroke);
 }
 
-svg[data-gmv-palette="colorful"] :is(g.node:nth-child(4n + 4 of g.node), rect.labelBox) {
+svg[data-gmv-color-scheme] :is(g.node:nth-child(4n + 4 of g.node), rect.labelBox) {
   --gmv-node-fill: var(--gmv-purple-fill);
   --gmv-node-stroke: var(--gmv-purple-stroke);
 }
 
-svg[data-gmv-palette="colorful"][data-gmv-color-scheme="dark"] {
+svg[data-gmv-color-scheme="dark"] {
   --gmv-shape-color-scheme: dark;
 }
 
-svg[data-gmv-palette="colorful"] :is(
+svg[data-gmv-color-scheme] :is(
   g.node > :is(rect, polygon, circle, ellipse, path),
   g.node > g.label-container > :is(rect, polygon, circle, ellipse, path),
   rect.actor,
@@ -65,22 +63,6 @@ svg[data-gmv-palette="colorful"] :is(
   color-scheme: var(--gmv-shape-color-scheme, light);
   fill: var(--gmv-node-fill) !important;
   stroke: var(--gmv-node-stroke) !important;
-}
-
-svg[data-gmv-palette="ocean"] {
-  filter: hue-rotate(-50deg) saturate(1.35);
-}
-
-svg[data-gmv-palette="forest"] {
-  filter: hue-rotate(-125deg) saturate(1.35);
-}
-
-svg[data-gmv-palette="amber"] {
-  filter: hue-rotate(160deg) saturate(1.55);
-}
-
-svg[data-gmv-palette="orchid"] {
-  filter: hue-rotate(65deg) saturate(1.35);
 }
 
 .gmv-toolbar {

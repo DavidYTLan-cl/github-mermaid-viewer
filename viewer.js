@@ -1,12 +1,4 @@
 (() => {
-  const palettes = [
-    ['colorful', 'Colorful'],
-    ['original', 'Original'],
-    ['ocean', 'Ocean'],
-    ['forest', 'Forest'],
-    ['amber', 'Amber'],
-    ['orchid', 'Orchid'],
-  ];
   const colorMode = new URLSearchParams(location.search).get('color_mode');
   const zoomStep = 1.25;
   const ctrlWheelMode = 'ctrl-wheel';
@@ -17,19 +9,13 @@
   toolbar.setAttribute('role', 'group');
   toolbar.setAttribute('aria-label', 'Mermaid viewer');
 
-  const palette = document.createElement('select');
-  palette.setAttribute('aria-label', 'Diagram colors');
-  palette.title = 'Diagram colors';
-  for (const [value, label] of palettes) {
-    palette.add(new Option(label, value));
-  }
   const wheelZoom = document.createElement('select');
   wheelZoom.setAttribute('aria-label', 'Wheel zoom');
   wheelZoom.title = 'Wheel zoom';
   wheelZoom.add(new Option('Wheel only', 'wheel'));
   wheelZoom.add(new Option('Ctrl + wheel', ctrlWheelMode));
   wheelZoom.disabled = true;
-  toolbar.append(palette, wheelZoom);
+  toolbar.append(wheelZoom);
 
   function showWheelZoomMode(mode) {
     wheelZoom.value = mode === ctrlWheelMode ? ctrlWheelMode : 'wheel';
@@ -105,11 +91,6 @@
   addButton('+', 'Zoom in', () => zoom(zoomStep, innerWidth / 2, innerHeight / 2));
   addButton('Reset', 'Reset view', resetView);
 
-  function applyPalette() {
-    diagram.dataset.gmvPalette = palette.value;
-  }
-  palette.addEventListener('change', applyPalette);
-
   function endDrag() {
     if (!drag) return;
     const { pointerId } = drag;
@@ -131,7 +112,6 @@
     }
     diagram.dataset.gmvColorScheme = colorMode?.startsWith('dark') ? 'dark' : 'light';
     resetView();
-    applyPalette();
     document.body.append(toolbar);
   }
 
