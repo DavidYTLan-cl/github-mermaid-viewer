@@ -59,6 +59,8 @@ async function verifyViewer() {
     await frame.locator('main').evaluate((main, markup) => { main.innerHTML = markup; }, diagram);
     await palette.waitFor({ timeout: 5000 });
     assert.equal(await frame.getByRole('button', { name: 'A renderer control' }).count(), 0);
+    const wheelMode = frame.getByRole('combobox', { name: 'Wheel zoom' });
+    assert.equal(await wheelMode.inputValue({ timeout: 3000 }), 'wheel', 'direct wheel zoom is the default');
 
     const svg = frame.locator('#mermaid-fixture');
     const nodeColors = () => svg.locator('.node rect').evaluateAll(
@@ -124,6 +126,23 @@ async function verifyViewer() {
     await frame.getByRole('button', { name: 'Zoom out' }).click();
     assert.ok((await svg.boundingBox()).width < initial.width);
 
+    await frame.getByRole('button', { name: 'Reset view' }).click();
+    await wheelMode.selectOption('ctrl-wheel');
+    await frame.evaluate(() => {
+      document.addEventListener('wheel', (event) => {
+        document.body.dataset.wheelWasHandled = String(event.defaultPrevented);
+      }, { once: true });
+    });
+    await page.mouse.move(initial.x + 80, initial.y + 85);
+    await page.mouse.wheel(0, -120);
+    await frame.waitForFunction(() => document.body.dataset.wheelWasHandled !== undefined);
+    assert.equal(await frame.locator('body').getAttribute('data-wheel-was-handled'), 'false');
+    assert.deepEqual(await svg.boundingBox(), initial, 'bare wheel leaves the diagram unchanged in Ctrl mode');
+    await page.keyboard.down('Control');
+    await page.mouse.wheel(0, -120);
+    await page.keyboard.up('Control');
+    await frame.waitForFunction((width) => document.querySelector('main svg').getBoundingClientRect().width > width, initial.width);
+
     await frame.locator('main').evaluate((main) => main.replaceChildren());
     await palette.waitFor({ state: 'detached' });
 
@@ -133,10 +152,11 @@ async function verifyViewer() {
     const darkFrame = await navigation;
     await darkFrame.locator('main').evaluate((main, markup) => { main.innerHTML = markup; }, sequence);
     await darkFrame.getByRole('combobox', { name: 'Diagram colors' }).waitFor();
+    await darkFrame.waitForFunction(() => document.querySelector('select[aria-label="Wheel zoom"]')?.value === 'ctrl-wheel');
     assert.equal(await readFill(darkFrame.locator('rect.actor')), 'rgb(24, 54, 83)');
     assert.equal(await readFill(darkFrame.locator('rect.note')), 'rgb(69, 46, 18)');
     assert.equal(await readFill(darkFrame.locator('text.actor')), 'rgb(238, 238, 238)');
-    console.log('Chrome smoke test passed: color themes, dark sequence, drag, direct wheel zoom, and reset.');
+    console.log('Chrome smoke test passed: palettes, dragging, both wheel modes, saved preference, and reset.');
   } finally {
     await context.close();
   }

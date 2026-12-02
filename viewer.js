@@ -9,6 +9,8 @@
   ];
   const colorMode = new URLSearchParams(location.search).get('color_mode');
   const zoomStep = 1.25;
+  const ctrlWheelMode = 'ctrl-wheel';
+  const localSettings = chrome.storage.local;
   const root = document.documentElement;
   const toolbar = document.createElement('div');
   toolbar.className = 'gmv-toolbar';
@@ -21,7 +23,41 @@
   for (const [value, label] of palettes) {
     palette.add(new Option(label, value));
   }
-  toolbar.append(palette);
+  const wheelZoom = document.createElement('select');
+  wheelZoom.setAttribute('aria-label', 'Wheel zoom');
+  wheelZoom.title = 'Wheel zoom';
+  wheelZoom.add(new Option('Wheel only', 'wheel'));
+  wheelZoom.add(new Option('Ctrl + wheel', ctrlWheelMode));
+  wheelZoom.disabled = true;
+  toolbar.append(palette, wheelZoom);
+
+  function showWheelZoomMode(mode) {
+    wheelZoom.value = mode === ctrlWheelMode ? ctrlWheelMode : 'wheel';
+  }
+
+  async function loadWheelZoomMode() {
+    try {
+      const { wheelZoomMode } = await localSettings.get('wheelZoomMode');
+      showWheelZoomMode(wheelZoomMode);
+    } catch (error) {
+      console.warn('Could not read the wheel zoom preference.', error);
+    } finally {
+      wheelZoom.disabled = false;
+    }
+  }
+
+  localSettings.onChanged.addListener(({ wheelZoomMode }) => {
+    if (wheelZoomMode) showWheelZoomMode(wheelZoomMode.newValue);
+  });
+  wheelZoom.addEventListener('change', async () => {
+    try {
+      await localSettings.set({ wheelZoomMode: wheelZoom.value });
+    } catch (error) {
+      console.warn('Could not save the wheel zoom preference.', error);
+      await loadWheelZoomMode();
+    }
+  });
+  loadWheelZoomMode();
 
   let diagram;
   let scale = 1;
@@ -122,7 +158,8 @@
   }
 
   document.addEventListener('wheel', (event) => {
-    if (!diagram || !event.deltaY || toolbar.contains(event.target)) return;
+    if (!diagram || wheelZoom.disabled || !event.deltaY || toolbar.contains(event.target)) return;
+    if (wheelZoom.value === ctrlWheelMode && !event.ctrlKey) return;
     event.preventDefault();
     zoom(event.deltaY < 0 ? zoomStep : 1 / zoomStep, event.clientX, event.clientY);
   }, { passive: false });
