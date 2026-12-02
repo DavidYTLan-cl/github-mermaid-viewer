@@ -99,9 +99,23 @@ async function verifyViewer() {
     assert.deepEqual(await nodeColors(), ['rgb(221, 221, 221)', 'rgb(221, 221, 221)']);
 
     await page.mouse.move(initial.x + 80, initial.y + 85);
-    await page.keyboard.down('Control');
     await page.mouse.wheel(0, -120);
-    await page.keyboard.up('Control');
+    await frame.waitForFunction((width) => document.querySelector('main svg').getBoundingClientRect().width > width, initial.width);
+    const wheelZoomed = await svg.boundingBox();
+    assert.ok(Math.abs(wheelZoomed.x - (initial.x - 20)) < 1,
+      `wheel zoom stays centered under the mouse (from ${initial.x} to ${wheelZoomed.x})`);
+    assert.ok(Math.abs(wheelZoomed.y - (initial.y - 85 / 4)) < 1, 'wheel zoom stays centered vertically');
+    const zoomOutX = initial.x + 150;
+    const zoomOutY = initial.y + 105;
+    await page.mouse.move(zoomOutX, zoomOutY);
+    await page.mouse.wheel(0, 120);
+    await frame.waitForFunction((width) => Math.abs(document.querySelector('main svg').getBoundingClientRect().width - width) < 0.1, initial.width);
+    const wheelRestored = await svg.boundingBox();
+    assert.ok(Math.abs(wheelRestored.x - (wheelZoomed.x + (zoomOutX - wheelZoomed.x) * 0.2)) < 1,
+      'zooming out tracks the new horizontal mouse position');
+    assert.ok(Math.abs(wheelRestored.y - (wheelZoomed.y + (zoomOutY - wheelZoomed.y) * 0.2)) < 1,
+      'zooming out tracks the new vertical mouse position');
+    await page.mouse.wheel(0, -120);
     await frame.waitForFunction((width) => document.querySelector('main svg').getBoundingClientRect().width > width, initial.width);
 
     await frame.locator('main').evaluate((main, markup) => { main.innerHTML = markup; }, diagram);
@@ -122,7 +136,7 @@ async function verifyViewer() {
     assert.equal(await readFill(darkFrame.locator('rect.actor')), 'rgb(24, 54, 83)');
     assert.equal(await readFill(darkFrame.locator('rect.note')), 'rgb(69, 46, 18)');
     assert.equal(await readFill(darkFrame.locator('text.actor')), 'rgb(238, 238, 238)');
-    console.log('Chrome smoke test passed: color and original themes, dark sequence, drag, zoom, and reset.');
+    console.log('Chrome smoke test passed: color themes, dark sequence, drag, direct wheel zoom, and reset.');
   } finally {
     await context.close();
   }

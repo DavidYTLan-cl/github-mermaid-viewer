@@ -122,7 +122,7 @@
   }
 
   document.addEventListener('wheel', (event) => {
-    if (!diagram || !event.ctrlKey || !event.deltaY || toolbar.contains(event.target)) return;
+    if (!diagram || !event.deltaY || toolbar.contains(event.target)) return;
     event.preventDefault();
     zoom(event.deltaY < 0 ? zoomStep : 1 / zoomStep, event.clientX, event.clientY);
   }, { passive: false });
