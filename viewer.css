@@ -1,8 +1,21 @@
 html.gmv-active {
+  --gmv-controls-height: 38px;
   overflow: hidden;
   cursor: grab;
   user-select: none;
   touch-action: none;
+}
+
+html.gmv-active:has(.gmv-settings[open]) {
+  --gmv-controls-height: clamp(38px, calc(100vh - 36px), 124px);
+}
+
+.gmv-active :has(> svg[data-gmv-color-scheme]) {
+  padding-block-start: var(--gmv-controls-height);
+}
+
+.gmv-active :not(body):has(> svg[data-gmv-color-scheme]) {
+  clip-path: inset(var(--gmv-controls-height) 0 0);
 }
 
 html.gmv-dragging,
@@ -10,16 +23,19 @@ html.gmv-dragging * {
   cursor: grabbing !important;
 }
 
-.gmv-active .mermaid-viewer-control-panel {
+.gmv-active .mermaid-viewer-control-panel > :is(.zoom-in, .zoom-out, .reset, .up, .down, .left, .right) {
   visibility: hidden;
 }
 
 svg[data-gmv-color-scheme] {
+  max-block-size: calc(100vh - var(--gmv-controls-height));
   transform: var(--gmv-transform) !important;
   transform-box: border-box;
   transform-origin: top left;
   transition: none !important;
+}
 
+svg[data-gmv-palette="colorful"] {
   --gmv-blue-fill: light-dark(#dbeafe, #183653);
   --gmv-blue-stroke: light-dark(#2563eb, #80b5ff);
   --gmv-green-fill: light-dark(#dcfce7, #153b30);
@@ -33,17 +49,17 @@ svg[data-gmv-color-scheme] {
   --gmv-node-stroke: var(--gmv-blue-stroke);
 }
 
-svg[data-gmv-color-scheme] :is(g.node:nth-child(4n + 2 of g.node), rect[class^="activation"]) {
+svg[data-gmv-palette="colorful"] :is(g.node:nth-child(4n + 2 of g.node), rect[class^="activation"]) {
   --gmv-node-fill: var(--gmv-green-fill);
   --gmv-node-stroke: var(--gmv-green-stroke);
 }
 
-svg[data-gmv-color-scheme] :is(g.node:nth-child(4n + 3 of g.node), rect.note) {
+svg[data-gmv-palette="colorful"] :is(g.node:nth-child(4n + 3 of g.node), rect.note) {
   --gmv-node-fill: var(--gmv-amber-fill);
   --gmv-node-stroke: var(--gmv-amber-stroke);
 }
 
-svg[data-gmv-color-scheme] :is(g.node:nth-child(4n + 4 of g.node), rect.labelBox) {
+svg[data-gmv-palette="colorful"] :is(g.node:nth-child(4n + 4 of g.node), rect.labelBox) {
   --gmv-node-fill: var(--gmv-purple-fill);
   --gmv-node-stroke: var(--gmv-purple-stroke);
 }
@@ -52,7 +68,7 @@ svg[data-gmv-color-scheme="dark"] {
   --gmv-shape-color-scheme: dark;
 }
 
-svg[data-gmv-color-scheme] :is(
+svg[data-gmv-palette="colorful"] :is(
   g.node > :is(rect, polygon, circle, ellipse, path),
   g.node > g.label-container > :is(rect, polygon, circle, ellipse, path),
   rect.actor,
@@ -63,6 +79,22 @@ svg[data-gmv-color-scheme] :is(
   color-scheme: var(--gmv-shape-color-scheme, light);
   fill: var(--gmv-node-fill) !important;
   stroke: var(--gmv-node-stroke) !important;
+}
+
+svg[data-gmv-palette="ocean"] {
+  filter: hue-rotate(-50deg) saturate(1.35);
+}
+
+svg[data-gmv-palette="forest"] {
+  filter: hue-rotate(-125deg) saturate(1.35);
+}
+
+svg[data-gmv-palette="amber"] {
+  filter: hue-rotate(160deg) saturate(1.55);
+}
+
+svg[data-gmv-palette="orchid"] {
+  filter: hue-rotate(65deg) saturate(1.35);
 }
 
 .gmv-toolbar {
@@ -86,7 +118,15 @@ svg[data-gmv-color-scheme] :is(
   cursor: default;
 }
 
-.gmv-toolbar > :is(select, button) {
+@media (hover: hover) {
+  .gmv-active:not(:hover) .gmv-toolbar:not(:has(:focus-visible)) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.gmv-toolbar > button,
+.gmv-settings > summary {
   box-sizing: border-box;
   height: 24px;
   padding: 0 6px;
@@ -98,10 +138,59 @@ svg[data-gmv-color-scheme] :is(
   cursor: pointer;
 }
 
-.gmv-toolbar > :is(select, button):hover {
+.gmv-toolbar > button:hover,
+.gmv-settings > summary:hover {
   background: light-dark(#eaf0f7, #354253);
 }
 
 .gmv-toolbar > button {
   min-width: 24px;
+}
+
+.gmv-settings {
+  position: relative;
+}
+
+.gmv-settings > summary {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  padding: 0;
+  list-style: none;
+  font: 16px/1 "Segoe UI Symbol", system-ui, sans-serif;
+}
+
+.gmv-settings-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: -4px;
+  box-sizing: border-box;
+  width: min(236px, calc(100vw - 8px));
+  max-height: max(0px, calc(var(--gmv-controls-height) - 40px));
+  overflow: auto;
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  background: light-dark(#fff, #202832);
+  border: 1px solid light-dark(#cbd5e1, #566376);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+}
+
+.gmv-settings-panel > label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.gmv-settings-panel select {
+  min-width: 0;
+  height: 28px;
+  padding: 0 4px;
+  color: inherit;
+  background: light-dark(#f6f8fb, #283445);
+  border: 1px solid light-dark(#cbd5e1, #566376);
+  border-radius: 4px;
+  font: inherit;
 }

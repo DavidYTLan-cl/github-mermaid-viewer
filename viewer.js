@@ -9,47 +9,89 @@
   toolbar.setAttribute('role', 'group');
   toolbar.setAttribute('aria-label', 'Mermaid viewer');
 
-  const wheelZoom = document.createElement('select');
-  wheelZoom.setAttribute('aria-label', 'Wheel zoom');
-  wheelZoom.title = 'Wheel zoom';
-  wheelZoom.add(new Option('Wheel only', 'wheel'));
-  wheelZoom.add(new Option('Ctrl + wheel', ctrlWheelMode));
-  wheelZoom.disabled = true;
-  toolbar.append(wheelZoom);
+  const settings = document.createElement('details');
+  settings.className = 'gmv-settings';
+  const settingsToggle = document.createElement('summary');
+  settingsToggle.setAttribute('aria-label', 'Settings');
+  settingsToggle.title = 'Settings';
+  settingsToggle.textContent = '⚙︎';
+  const settingsPanel = document.createElement('div');
+  settingsPanel.className = 'gmv-settings-panel';
+  settings.append(settingsToggle, settingsPanel);
+  toolbar.append(settings);
 
-  function showWheelZoomMode(mode) {
-    wheelZoom.value = mode === ctrlWheelMode ? ctrlWheelMode : 'wheel';
+  function addSetting(name, choices) {
+    const label = document.createElement('label');
+    label.textContent = name;
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', name);
+    select.disabled = true;
+    for (const [value, text] of choices) {
+      select.add(new Option(text, value));
+    }
+    label.append(select);
+    settingsPanel.append(label);
+    return select;
   }
 
-  async function loadWheelZoomMode() {
-    try {
-      const { wheelZoomMode } = await localSettings.get('wheelZoomMode');
-      showWheelZoomMode(wheelZoomMode);
-    } catch (error) {
-      console.warn('Could not read the wheel zoom preference.', error);
-    } finally {
-      wheelZoom.disabled = false;
-    }
-  }
-
-  localSettings.onChanged.addListener(({ wheelZoomMode }) => {
-    if (wheelZoomMode) showWheelZoomMode(wheelZoomMode.newValue);
-  });
-  wheelZoom.addEventListener('change', async () => {
-    try {
-      await localSettings.set({ wheelZoomMode: wheelZoom.value });
-    } catch (error) {
-      console.warn('Could not save the wheel zoom preference.', error);
-      await loadWheelZoomMode();
-    }
-  });
-  loadWheelZoomMode();
+  const palette = addSetting('Diagram colors', [
+    ['colorful', 'Colorful'],
+    ['original', 'Original'],
+    ['ocean', 'Ocean'],
+    ['forest', 'Forest'],
+    ['amber', 'Amber'],
+    ['orchid', 'Orchid'],
+  ]);
+  const wheelZoom = addSetting('Wheel zoom', [
+    ['wheel', 'Wheel only'],
+    [ctrlWheelMode, 'Ctrl + wheel'],
+  ]);
+  const settingControls = Object.entries({ diagramPalette: palette, wheelZoomMode: wheelZoom });
 
   let diagram;
   let scale = 1;
   let x = 0;
   let y = 0;
   let drag;
+
+  function applyPalette() {
+    if (diagram) diagram.dataset.gmvPalette = palette.value;
+  }
+
+  function restoreSetting(control, value) {
+    control.value = value ?? '';
+    if (control.selectedIndex === -1) control.selectedIndex = 0;
+    if (control === palette) applyPalette();
+  }
+
+  async function loadSettings() {
+    try {
+      const saved = await localSettings.get(settingControls.map(([key]) => key));
+      for (const [key, control] of settingControls) restoreSetting(control, saved[key]);
+    } catch (error) {
+      console.warn('Could not read the Mermaid viewer settings.', error);
+    } finally {
+      for (const [, control] of settingControls) control.disabled = false;
+    }
+  }
+
+  localSettings.onChanged.addListener((changes) => {
+    for (const [key, control] of settingControls) {
+      if (changes[key]) restoreSetting(control, changes[key].newValue);
+    }
+  });
+  for (const [key, control] of settingControls) {
+    control.addEventListener('change', async () => {
+      if (control === palette) applyPalette();
+      try {
+        await localSettings.set({ [key]: control.value });
+      } catch (error) {
+        console.warn('Could not save the Mermaid viewer setting.', error);
+        await loadSettings();
+      }
+    });
+  }
+  loadSettings();
 
   function updateTransform() {
     // GitHub can fit the diagram with CSS zoom. Pan is measured in viewport pixels.
@@ -107,28 +149,51 @@
     diagram = next;
     root.classList.toggle('gmv-active', Boolean(diagram));
     if (!diagram) {
+      settings.open = false;
       toolbar.remove();
       return;
     }
     diagram.dataset.gmvColorScheme = colorMode?.startsWith('dark') ? 'dark' : 'light';
+    applyPalette();
     resetView();
     document.body.append(toolbar);
   }
 
   document.addEventListener('pointerdown', (event) => {
+    if (settings.open && !settings.contains(event.target)) settings.open = false;
     if (!diagram || drag || event.button !== 0 || toolbar.contains(event.target)
-      || event.target.closest('a, button, input, select, textarea')) return;
-    event.preventDefault();
-    drag = { pointerId: event.pointerId, startX: event.clientX - x, startY: event.clientY - y };
-    root.setPointerCapture(event.pointerId);
-    root.classList.add('gmv-dragging');
+      || event.target.closest('a, button, input, select, textarea, summary, [role="button"], [role="link"]')) return;
+    drag = { pointerId: event.pointerId, startX: event.clientX - x, startY: event.clientY - y, active: false };
   });
 
   document.addEventListener('pointermove', (event) => {
     if (drag?.pointerId !== event.pointerId) return;
-    x = event.clientX - drag.startX;
-    y = event.clientY - drag.startY;
+    if (!event.buttons) {
+      endDrag();
+      return;
+    }
+    const nextX = event.clientX - drag.startX;
+    const nextY = event.clientY - drag.startY;
+    if (!drag.active) {
+      // Preserve ordinary clicks on the renderer's own controls.
+      if (Math.hypot(nextX - x, nextY - y) < 3) return;
+      drag.active = true;
+      root.setPointerCapture(event.pointerId);
+      root.classList.add('gmv-dragging');
+    }
+    event.preventDefault();
+    x = nextX;
+    y = nextY;
     updateTransform();
+  });
+
+  root.addEventListener('pointerleave', (event) => {
+    settings.open = false;
+    if (drag?.pointerId === event.pointerId && !drag.active) endDrag();
+  });
+
+  window.addEventListener('blur', () => {
+    settings.open = false;
   });
 
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
