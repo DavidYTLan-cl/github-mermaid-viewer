@@ -1,0 +1,122 @@
+html.gmv-active {
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+html.gmv-dragging,
+html.gmv-dragging * {
+  cursor: grabbing !important;
+}
+
+.gmv-active .mermaid-viewer-control-panel {
+  visibility: hidden;
+}
+
+svg[data-gmv-palette] {
+  transform: var(--gmv-transform) !important;
+  transform-box: border-box;
+  transform-origin: top left;
+  transition: none !important;
+}
+
+svg[data-gmv-palette="colorful"] {
+  --gmv-blue-fill: light-dark(#dbeafe, #183653);
+  --gmv-blue-stroke: light-dark(#2563eb, #80b5ff);
+  --gmv-green-fill: light-dark(#dcfce7, #153b30);
+  --gmv-green-stroke: light-dark(#15803d, #6de0ad);
+  --gmv-amber-fill: light-dark(#fef3c7, #452e12);
+  --gmv-amber-stroke: light-dark(#b45309, #ffca72);
+  --gmv-purple-fill: light-dark(#f3e8ff, #38234e);
+  --gmv-purple-stroke: light-dark(#7e22ce, #d3a6ff);
+
+  --gmv-node-fill: var(--gmv-blue-fill);
+  --gmv-node-stroke: var(--gmv-blue-stroke);
+}
+
+svg[data-gmv-palette="colorful"] :is(g.node:nth-child(4n + 2 of g.node), rect[class^="activation"]) {
+  --gmv-node-fill: var(--gmv-green-fill);
+  --gmv-node-stroke: var(--gmv-green-stroke);
+}
+
+svg[data-gmv-palette="colorful"] :is(g.node:nth-child(4n + 3 of g.node), rect.note) {
+  --gmv-node-fill: var(--gmv-amber-fill);
+  --gmv-node-stroke: var(--gmv-amber-stroke);
+}
+
+svg[data-gmv-palette="colorful"] :is(g.node:nth-child(4n + 4 of g.node), rect.labelBox) {
+  --gmv-node-fill: var(--gmv-purple-fill);
+  --gmv-node-stroke: var(--gmv-purple-stroke);
+}
+
+svg[data-gmv-palette="colorful"][data-gmv-color-scheme="dark"] {
+  --gmv-shape-color-scheme: dark;
+}
+
+svg[data-gmv-palette="colorful"] :is(
+  g.node > :is(rect, polygon, circle, ellipse, path),
+  g.node > g.label-container > :is(rect, polygon, circle, ellipse, path),
+  rect.actor,
+  rect.note,
+  rect.labelBox,
+  rect[class^="activation"]
+):not([fill="none"]) {
+  color-scheme: var(--gmv-shape-color-scheme, light);
+  fill: var(--gmv-node-fill) !important;
+  stroke: var(--gmv-node-stroke) !important;
+}
+
+svg[data-gmv-palette="ocean"] {
+  filter: hue-rotate(-50deg) saturate(1.35);
+}
+
+svg[data-gmv-palette="forest"] {
+  filter: hue-rotate(-125deg) saturate(1.35);
+}
+
+svg[data-gmv-palette="amber"] {
+  filter: hue-rotate(160deg) saturate(1.55);
+}
+
+svg[data-gmv-palette="orchid"] {
+  filter: hue-rotate(65deg) saturate(1.35);
+}
+
+.gmv-toolbar {
+  position: fixed;
+  z-index: 1000;
+  inset: 4px auto auto 4px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  color-scheme: light dark;
+  color: light-dark(#202a37, #eef2f7);
+  background: light-dark(#fff, #202832);
+  border: 1px solid light-dark(#cbd5e1, #566376);
+  border-radius: 8px;
+  box-shadow: 0 1px 5px rgb(0 0 0 / 18%);
+  font: 12px/1 system-ui, sans-serif;
+  cursor: default;
+}
+
+.gmv-toolbar > :is(select, button) {
+  box-sizing: border-box;
+  height: 24px;
+  padding: 0 6px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.gmv-toolbar > :is(select, button):hover {
+  background: light-dark(#eaf0f7, #354253);
+}
+
+.gmv-toolbar > button {
+  min-width: 24px;
+}
