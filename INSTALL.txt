@@ -1,14 +1,14 @@
-﻿Mermaid Viewer for GitHub 1.1.8 安裝教學
+﻿Mermaid Viewer for GitHub 1.1.15 安裝教學
 
-1. 解壓縮 ZIP，確認解壓後的資料夾內有 manifest.json。
+1. 解壓縮 ZIP 或 clone 專案，確認資料夾內有 manifest.json。
 2. 在 Chrome 網址列輸入 chrome://extensions 並按 Enter。
 3. 打開右上角的「開發人員模式」(Developer mode)。
 4. 點「載入未封裝項目」(Load unpacked)，選擇含有 manifest.json 的資料夾。
 5. 開啟或重新整理含有 Mermaid 圖表的 GitHub 頁面。
 
 使用方式
-- 圖表預設套用 Colorful。將滑鼠移到圖表區即可在圖表上方顯示工具列。點齒輪可在圖表上方展開配色與滾輪模式，點面板外或再點齒輪即可收折。
+- 圖表預設保留 Original 原有配色。Colorful、Ocean、Forest、Amber、Orchid 會套用相應邊框色系，填色保持透明。將滑鼠移到圖表區即可在圖表上方顯示工具列。點齒輪可浮動展開配色與滾輪模式，圖表位置與尺寸會保持原樣，點面板外或再點齒輪即可收折。
 - 按住滑鼠左鍵拖曳圖表。預設 Wheel only 可直接滾輪縮放。若透過齒輪選擇 Ctrl + wheel，請按住 Ctrl 再滾動。也可以點 + 或 −。
 - 點 Reset 恢復原本的位置和縮放。
 
-安裝後請保留解壓縮的資料夾，Chrome 會從該資料夾載入擴充功能。
+安裝後請保留解壓縮或 clone 的資料夾，Chrome 會從該資料夾載入擴充功能。

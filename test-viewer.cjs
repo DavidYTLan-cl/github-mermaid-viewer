@@ -7,15 +7,17 @@ const diagram = `<svg id="mermaid-fixture" viewBox="0 0 400 180" width="400" hei
   style="zoom: 0.666667; transition: transform 1s">
   <style>#mermaid-fixture .node rect { fill: #ddd; stroke: #555; }</style>
   <g class="nodes">
-    <g class="node"><rect x="20" y="50" width="160" height="70"/><text x="50" y="90" fill="#252525">Start</text></g>
+    <g class="node"><rect x="20" y="50" width="160" height="70"/><text x="50" y="90" fill="#252525">Start</text><foreignObject x="30" y="100" width="120" height="20"><div xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel" style="color: #252525">HTML label</span></div></foreignObject></g>
     <g class="node"><rect x="200" y="50" width="160" height="70"/><text x="230" y="90">Finish</text></g>
   </g>
+  <text class="diagram-title" x="20" y="30" fill="#336699">Diagram title</text>
   <line x1="180" x2="200" y1="85" y2="85" stroke="#555"/>
 </svg>`;
 const sequence = `<svg viewBox="0 0 400 180" width="400" height="180">
   <rect class="actor" x="20" y="5" width="160" height="35" fill="#ddd"/>
   <text class="actor" x="40" y="25" fill="#eee">Browser</text>
   <rect class="note" x="20" y="65" width="160" height="35" fill="#ddd"/>
+  <text class="diagram-title" x="200" y="25" fill="#336699">Diagram title</text>
 </svg>`;
 
 async function diagramHover(context, frame) {
@@ -126,22 +128,31 @@ async function verifyViewer() {
     assert.equal(await wheelMode.isVisible(), false, 'clicking the host page dismisses the panel');
     await settings.click();
     assert.equal(await wheelMode.inputValue({ timeout: 3000 }), 'wheel', 'direct wheel zoom is the default');
-    assert.equal(await palette.inputValue(), 'colorful', 'Colorful is the default');
+    assert.equal(await palette.inputValue(), 'original', 'Original is the default');
+    assert.equal(await palette.locator('option').count(), 6, 'Custom is not offered');
 
-    const panel = await frame.locator('.gmv-settings-panel').boundingBox();
-    assert.ok(panel.y + panel.height <= (await svg.boundingBox()).y,
-      'the expanded settings panel also stays above the diagram');
+    assert.deepEqual(await svg.boundingBox(), initiallyLaidOut,
+      'opening floating settings does not move or resize the diagram');
     const nodeColors = () => svg.locator('.node rect').evaluateAll(
       (rects) => rects.map((rect) => getComputedStyle(rect).fill),
     );
     const readFill = (element) => element.evaluate((node) => getComputedStyle(node).fill);
-    assert.deepEqual(await nodeColors(), ['rgb(219, 234, 254)', 'rgb(220, 252, 231)']);
-    assert.equal(await readFill(svg.locator('text').first()), 'rgb(37, 37, 37)');
+    assert.deepEqual(await nodeColors(), ['rgb(221, 221, 221)', 'rgb(221, 221, 221)']);
+    assert.equal(await readFill(svg.locator('.node text').first()), 'rgb(37, 37, 37)');
     assert.equal(await svg.locator('line').evaluate((line) => getComputedStyle(line).stroke), 'rgb(85, 85, 85)');
     await palette.selectOption('original');
     assert.deepEqual(await nodeColors(), ['rgb(221, 221, 221)', 'rgb(221, 221, 221)']);
+    for (const [option, expected] of Object.entries({
+      ocean: ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)'],
+      forest: ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)'],
+      amber: ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)'],
+      orchid: ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)'],
+    })) {
+      await palette.selectOption(option);
+      assert.deepEqual(await nodeColors(), expected, `${option} directly recolors diagram nodes`);
+    }
     await palette.selectOption('colorful');
-    assert.deepEqual(await nodeColors(), ['rgb(219, 234, 254)', 'rgb(220, 252, 231)']);
+    assert.deepEqual(await nodeColors(), ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)']);
     await settings.click();
     assert.equal(await wheelMode.isVisible(), false, 'the panel collapses again');
 
@@ -160,7 +171,7 @@ async function verifyViewer() {
     assert.ok((await svg.boundingBox()).width > initial.width);
     await frame.getByRole('button', { name: 'Reset view' }).click();
     assert.deepEqual(await svg.boundingBox(), initial);
-    assert.deepEqual(await nodeColors(), ['rgb(219, 234, 254)', 'rgb(220, 252, 231)']);
+    assert.deepEqual(await nodeColors(), ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)']);
 
     await page.mouse.move(initial.x + 80, initial.y + 85);
     await page.mouse.wheel(0, -120);
@@ -191,7 +202,6 @@ async function verifyViewer() {
     await frame.getByRole('button', { name: 'Reset view' }).click();
     await settings.click();
     await wheelMode.selectOption('ctrl-wheel');
-    await palette.selectOption('original');
     await settings.click();
     await frame.evaluate(() => {
       document.addEventListener('wheel', (event) => {
@@ -224,11 +234,9 @@ async function verifyViewer() {
     await darkSettings.click();
     await darkFrame.waitForFunction(() => document.querySelector('select[aria-label="Wheel zoom"]')?.value === 'ctrl-wheel');
     const darkPalette = darkFrame.locator('select[aria-label="Diagram colors"]');
-    assert.equal(await darkPalette.inputValue(), 'original', 'the saved color is restored in a new frame');
-    await darkPalette.selectOption('colorful');
-    assert.equal(await readFill(darkFrame.locator('rect.actor')), 'rgb(24, 54, 83)');
-    assert.equal(await readFill(darkFrame.locator('rect.note')), 'rgb(69, 46, 18)');
-    assert.equal(await readFill(darkFrame.locator('text.actor')), 'rgb(238, 238, 238)');
+    assert.equal(await darkPalette.inputValue(), 'colorful', 'the chosen palette is restored in a new frame');
+    assert.equal(await readFill(darkFrame.locator('rect.actor')), 'rgba(0, 0, 0, 0)');
+    assert.equal(await readFill(darkFrame.locator('rect.note')), 'rgba(0, 0, 0, 0)');
     console.log('Chrome smoke test passed: hover toolbar, settings, renderer expansion and download, dragging, and zoom modes.');
   } finally {
     await context.close();

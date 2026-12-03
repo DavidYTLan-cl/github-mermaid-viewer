@@ -6,10 +6,6 @@ html.gmv-active {
   touch-action: none;
 }
 
-html.gmv-active:has(.gmv-settings[open]) {
-  --gmv-controls-height: clamp(38px, calc(100vh - 36px), 124px);
-}
-
 .gmv-active :has(> svg[data-gmv-color-scheme]) {
   padding-block-start: var(--gmv-controls-height);
 }
@@ -36,30 +32,79 @@ svg[data-gmv-color-scheme] {
 }
 
 svg[data-gmv-palette="colorful"] {
-  --gmv-blue-fill: light-dark(#dbeafe, #183653);
+  --gmv-blue-fill: transparent;
   --gmv-blue-stroke: light-dark(#2563eb, #80b5ff);
-  --gmv-green-fill: light-dark(#dcfce7, #153b30);
+  --gmv-green-fill: transparent;
   --gmv-green-stroke: light-dark(#15803d, #6de0ad);
-  --gmv-amber-fill: light-dark(#fef3c7, #452e12);
+  --gmv-amber-fill: transparent;
   --gmv-amber-stroke: light-dark(#b45309, #ffca72);
-  --gmv-purple-fill: light-dark(#f3e8ff, #38234e);
+  --gmv-purple-fill: transparent;
   --gmv-purple-stroke: light-dark(#7e22ce, #d3a6ff);
 
   --gmv-node-fill: var(--gmv-blue-fill);
   --gmv-node-stroke: var(--gmv-blue-stroke);
 }
 
-svg[data-gmv-palette="colorful"] :is(g.node:nth-child(4n + 2 of g.node), rect[class^="activation"]) {
+svg[data-gmv-palette]:not([data-gmv-palette="original"]) {
+  --gmv-node-fill: var(--gmv-blue-fill);
+  --gmv-node-stroke: var(--gmv-blue-stroke);
+}
+
+svg[data-gmv-palette="ocean"] {
+  --gmv-blue-fill: transparent;
+  --gmv-blue-stroke: #0891b2;
+  --gmv-green-fill: transparent;
+  --gmv-green-stroke: #2563eb;
+  --gmv-amber-fill: transparent;
+  --gmv-amber-stroke: #0284c7;
+  --gmv-purple-fill: transparent;
+  --gmv-purple-stroke: #0f766e;
+}
+
+svg[data-gmv-palette="forest"] {
+  --gmv-blue-fill: transparent;
+  --gmv-blue-stroke: #15803d;
+  --gmv-green-fill: transparent;
+  --gmv-green-stroke: #166534;
+  --gmv-amber-fill: transparent;
+  --gmv-amber-stroke: #047857;
+  --gmv-purple-fill: transparent;
+  --gmv-purple-stroke: #065f46;
+}
+
+svg[data-gmv-palette="amber"] {
+  --gmv-blue-fill: transparent;
+  --gmv-blue-stroke: #b45309;
+  --gmv-green-fill: transparent;
+  --gmv-green-stroke: #c2410c;
+  --gmv-amber-fill: transparent;
+  --gmv-amber-stroke: #a16207;
+  --gmv-purple-fill: transparent;
+  --gmv-purple-stroke: #9a3412;
+}
+
+svg[data-gmv-palette="orchid"] {
+  --gmv-blue-fill: transparent;
+  --gmv-blue-stroke: #7e22ce;
+  --gmv-green-fill: transparent;
+  --gmv-green-stroke: #a21caf;
+  --gmv-amber-fill: transparent;
+  --gmv-amber-stroke: #6d28d9;
+  --gmv-purple-fill: transparent;
+  --gmv-purple-stroke: #6b21a8;
+}
+
+svg[data-gmv-palette]:not([data-gmv-palette="original"]) :is(g.node:nth-child(4n + 2 of g.node), rect[class^="activation"]) {
   --gmv-node-fill: var(--gmv-green-fill);
   --gmv-node-stroke: var(--gmv-green-stroke);
 }
 
-svg[data-gmv-palette="colorful"] :is(g.node:nth-child(4n + 3 of g.node), rect.note) {
+svg[data-gmv-palette]:not([data-gmv-palette="original"]) :is(g.node:nth-child(4n + 3 of g.node), rect.note) {
   --gmv-node-fill: var(--gmv-amber-fill);
   --gmv-node-stroke: var(--gmv-amber-stroke);
 }
 
-svg[data-gmv-palette="colorful"] :is(g.node:nth-child(4n + 4 of g.node), rect.labelBox) {
+svg[data-gmv-palette]:not([data-gmv-palette="original"]) :is(g.node:nth-child(4n + 4 of g.node), rect.labelBox) {
   --gmv-node-fill: var(--gmv-purple-fill);
   --gmv-node-stroke: var(--gmv-purple-stroke);
 }
@@ -68,7 +113,7 @@ svg[data-gmv-color-scheme="dark"] {
   --gmv-shape-color-scheme: dark;
 }
 
-svg[data-gmv-palette="colorful"] :is(
+svg[data-gmv-palette]:not([data-gmv-palette="original"]) :is(
   g.node > :is(rect, polygon, circle, ellipse, path),
   g.node > g.label-container > :is(rect, polygon, circle, ellipse, path),
   rect.actor,
@@ -79,22 +124,6 @@ svg[data-gmv-palette="colorful"] :is(
   color-scheme: var(--gmv-shape-color-scheme, light);
   fill: var(--gmv-node-fill) !important;
   stroke: var(--gmv-node-stroke) !important;
-}
-
-svg[data-gmv-palette="ocean"] {
-  filter: hue-rotate(-50deg) saturate(1.35);
-}
-
-svg[data-gmv-palette="forest"] {
-  filter: hue-rotate(-125deg) saturate(1.35);
-}
-
-svg[data-gmv-palette="amber"] {
-  filter: hue-rotate(160deg) saturate(1.55);
-}
-
-svg[data-gmv-palette="orchid"] {
-  filter: hue-rotate(65deg) saturate(1.35);
 }
 
 .gmv-toolbar {
@@ -166,7 +195,7 @@ svg[data-gmv-palette="orchid"] {
   left: -4px;
   box-sizing: border-box;
   width: min(236px, calc(100vw - 8px));
-  max-height: max(0px, calc(var(--gmv-controls-height) - 40px));
+  max-height: calc(100vh - 40px);
   overflow: auto;
   display: grid;
   gap: 8px;
@@ -182,6 +211,10 @@ svg[data-gmv-palette="orchid"] {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: 8px;
+}
+
+.gmv-settings-panel > label[hidden] {
+  display: none;
 }
 
 .gmv-settings-panel select {

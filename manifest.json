@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Mermaid Viewer for GitHub",
-  "version": "1.1.8",
+  "version": "1.1.15",
   "description": "Pan, zoom, and recolor Mermaid diagrams rendered on GitHub.",
   "permissions": ["storage"],
   "content_scripts": [
